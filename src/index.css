@@ -1,0 +1,132 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+    overflow: hidden;
+  }
+}
+
+/* Custom Playful Game Gradients & Utilities */
+.bg-game-sky {
+  background: linear-gradient(180deg, #5B92E5 0%, #76B2FE 40%, #A0D8EF 75%, #7EC850 85%, #56AB2F 100%);
+}
+
+.bg-space-fun {
+  background: radial-gradient(circle at 50% 20%, #2A0845 0%, #15002C 60%, #0B0014 100%);
+}
+
+.bg-bubble-btn {
+  background: linear-gradient(180deg, #FF6B8B 0%, #FF3366 100%);
+  box-shadow: 0 8px 0 #CC1E4A, 0 12px 20px rgba(255, 51, 102, 0.4);
+}
+
+.bg-bubble-btn:active {
+  transform: translateY(6px);
+  box-shadow: 0 2px 0 #CC1E4A, 0 4px 10px rgba(255, 51, 102, 0.3);
+}
+
+.bg-bubble-green {
+  background: linear-gradient(180deg, #48E59B 0%, #00B865 100%);
+  box-shadow: 0 8px 0 #00874A, 0 12px 20px rgba(0, 184, 101, 0.4);
+}
+
+.bg-bubble-green:active {
+  transform: translateY(6px);
+  box-shadow: 0 2px 0 #00874A, 0 4px 10px rgba(0, 184, 101, 0.3);
+}
+
+.bg-bubble-yellow {
+  background: linear-gradient(180deg, #FFE169 0%, #FFB800 100%);
+  box-shadow: 0 8px 0 #D48800, 0 12px 20px rgba(255, 184, 0, 0.4);
+}
+
+.bg-bubble-yellow:active {
+  transform: translateY(6px);
+  box-shadow: 0 2px 0 #D48800, 0 4px 10px rgba(255, 184, 0, 0.3);
+}
+
+.bg-bubble-blue {
+  background: linear-gradient(180deg, #4DAFFF 0%, #1E78FF 100%);
+  box-shadow: 0 8px 0 #0E56C9, 0 12px 20px rgba(30, 120, 255, 0.4);
+}
+
+.bg-bubble-blue:active {
+  transform: translateY(6px);
+  box-shadow: 0 2px 0 #0E56C9, 0 4px 10px rgba(30, 120, 255, 0.3);
+}
+
+.bg-bubble-purple {
+  background: linear-gradient(180deg, #A855F7 0%, #7E22CE 100%);
+  box-shadow: 0 8px 0 #581C87, 0 12px 20px rgba(126, 34, 206, 0.4);
+}
+
+.bg-bubble-purple:active {
+  transform: translateY(6px);
+  box-shadow: 0 2px 0 #581C87, 0 4px 10px rgba(126, 34, 206, 0.3);
+}
+
+/* Glassmorphism Panels */
+.glass-panel {
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+}
+
+.glass-panel-dark {
+  background: rgba(18, 10, 36, 0.85);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+}
+
+/* Clouds Animation */
+@keyframes cloudMove {
+  0% { transform: translateX(-150px); }
+  100% { transform: translateX(110vw); }
+}
+
+.cloud-anim-1 {
+  animation: cloudMove 35s linear infinite;
+}
+
+.cloud-anim-2 {
+  animation: cloudMove 48s linear infinite -15s;
+}
+
+.cloud-anim-3 {
+  animation: cloudMove 60s linear infinite -30s;
+}
+
+/* Basket Glow */
+.basket-glow {
+  box-shadow: 0 0 35px #FFD700, inset 0 0 15px rgba(255, 215, 0, 0.6);
+}
+
+/* Custom Scrollbar for Admin */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.05);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.4);
+}
