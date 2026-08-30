@@ -32,6 +32,8 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose }) =
       name: newName.trim(),
       age: Number(newAge),
       avatar: selectedAvatar,
+      speedMode: 'default',
+      colorMode: 'default',
     });
     setNewName('');
     setIsAddingNew(false);
@@ -80,6 +82,15 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose }) =
                       {isActive && <UserCheck size={16} className="text-[#FFD700]" />}
                     </div>
                     <div className="text-xs text-purple-200">{student.age} yrs old</div>
+                    
+                    {/* Custom Accommodations Indicator */}
+                    {(student.speedMode === 'custom' || student.colorMode === 'custom') && (
+                      <div className="flex items-center gap-1 mt-1 text-[10px] px-2 py-0.5 rounded-full bg-yellow-400/20 text-yellow-300 font-bold">
+                        {student.speedMode === 'custom' && <span>⚡ Spd {student.customSpeed}</span>}
+                        {student.colorMode === 'custom' && <span>🎨 Custom</span>}
+                      </div>
+                    )}
+
                     <div className="flex items-center gap-1 text-xs text-[#FFD700] mt-1 font-bold">
                       <Star size={12} fill="#FFD700" />
                       {student.totalScore} pts

@@ -1,6 +1,6 @@
 /**
  * MATCH & SORT FUN GAME — WEB AUDIO ENGINE
- * Pure zero-dependency Web Audio API synthesizer for positive, accessible feedback.
+ * Zero-dependency Web Audio API synthesizer + Warm Kid-Friendly Speech Engine.
  */
 
 class AudioService {
@@ -8,16 +8,85 @@ class AudioService {
   private musicGain: GainNode | null = null;
   private musicTimer: number | null = null;
   private isMusicPlaying = false;
+
   public soundEnabled = true;
+  public soundVolume = 0.8; // 0.0 to 1.0
+
   public musicEnabled = true;
+  public musicVolume = 0.5; // 0.0 to 1.0
+
+  public voiceEnabled = true;
+  public voiceVolume = 0.9; // 0.0 to 1.0
+
+  private availableVoices: SpeechSynthesisVoice[] = [];
+  private selectedVoice: SpeechSynthesisVoice | null = null;
+
+  constructor() {
+    this.initVoices();
+  }
+
+  private initVoices() {
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      const load = () => {
+        this.availableVoices = window.speechSynthesis.getVoices();
+        this.selectBestKidVoice();
+      };
+      load();
+      if (window.speechSynthesis.onvoiceschanged !== undefined) {
+        window.speechSynthesis.onvoiceschanged = load;
+      }
+    }
+  }
+
+  /**
+   * Automatically selects the most pleasant, warm, friendly, natural voice for kids.
+   * Filters out harsh or deep robotic voices.
+   */
+  private selectBestKidVoice(): SpeechSynthesisVoice | null {
+    if (!this.availableVoices || this.availableVoices.length === 0) return null;
+
+    // Preferred cheerful & friendly voice name keywords
+    const preferredKeywords = [
+      'google us english',
+      'samantha',
+      'victoria',
+      'karen',
+      'zira',
+      'jenny',
+      'aria',
+      'sonia',
+      'natural',
+      'female',
+      'en-us',
+      'en_us',
+      'english',
+    ];
+
+    for (const keyword of preferredKeywords) {
+      const match = this.availableVoices.find(
+        (v) =>
+          v.name.toLowerCase().includes(keyword) ||
+          v.lang.toLowerCase().replace('_', '-').includes(keyword)
+      );
+      if (match) {
+        this.selectedVoice = match;
+        return match;
+      }
+    }
+
+    this.selectedVoice = this.availableVoices[0] || null;
+    return this.selectedVoice;
+  }
 
   private getCtx(): AudioContext | null {
     if (!this.ctx && typeof window !== 'undefined') {
       try {
-        const AudioCtxClass = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+        const AudioCtxClass =
+          window.AudioContext ||
+          (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
         this.ctx = new AudioCtxClass();
         this.musicGain = this.ctx.createGain();
-        this.musicGain.gain.value = 0.08; // gentle background volume
+        this.musicGain.gain.value = 0.08 * this.musicVolume;
         this.musicGain.connect(this.ctx.destination);
       } catch (e) {
         console.warn('Web Audio API not supported on this device/browser', e);
@@ -29,8 +98,14 @@ class AudioService {
     return this.ctx;
   }
 
-  private playTone(freq: number, type: OscillatorType, duration: number, gainValue: number, delay = 0) {
-    if (!this.soundEnabled) return;
+  private playTone(
+    freq: number,
+    type: OscillatorType,
+    duration: number,
+    gainValue: number,
+    delay = 0
+  ) {
+    if (!this.soundEnabled || this.soundVolume <= 0) return;
     const c = this.getCtx();
     if (!c) return;
 
@@ -43,9 +118,10 @@ class AudioService {
       osc.type = type;
       osc.frequency.value = freq;
 
+      const effectiveGain = gainValue * this.soundVolume;
       const start = c.currentTime + delay;
       gain.gain.setValueAtTime(0, start);
-      gain.gain.linearRampToValueAtTime(gainValue, start + 0.01);
+      gain.gain.linearRampToValueAtTime(effectiveGain, start + 0.01);
       gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
 
       osc.start(start);
@@ -55,7 +131,13 @@ class AudioService {
     }
   }
 
-  private playChord(notes: number[], type: OscillatorType, duration: number, gainValue: number, delay = 0) {
+  private playChord(
+    notes: number[],
+    type: OscillatorType,
+    duration: number,
+    gainValue: number,
+    delay = 0
+  ) {
     notes.forEach((f) => this.playTone(f, type, duration, gainValue, delay));
   }
 
@@ -82,7 +164,7 @@ class AudioService {
   }
 
   public playWrong() {
-    if (!this.soundEnabled) return;
+    if (!this.soundEnabled || this.soundVolume <= 0) return;
     const c = this.getCtx();
     if (!c) return;
 
@@ -96,7 +178,8 @@ class AudioService {
       osc.frequency.setValueAtTime(440, c.currentTime);
       osc.frequency.linearRampToValueAtTime(320, c.currentTime + 0.2);
 
-      gain.gain.setValueAtTime(0.12, c.currentTime);
+      const effectiveGain = 0.12 * this.soundVolume;
+      gain.gain.setValueAtTime(effectiveGain, c.currentTime);
       gain.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + 0.28);
 
       osc.start(c.currentTime);
@@ -113,7 +196,7 @@ class AudioService {
   }
 
   public playSwoosh() {
-    if (!this.soundEnabled) return;
+    if (!this.soundEnabled || this.soundVolume <= 0) return;
     const c = this.getCtx();
     if (!c) return;
 
@@ -134,7 +217,7 @@ class AudioService {
       filter.frequency.exponentialRampToValueAtTime(300, c.currentTime + 0.18);
 
       const gain = c.createGain();
-      gain.gain.setValueAtTime(0.15, c.currentTime);
+      gain.gain.setValueAtTime(0.15 * this.soundVolume, c.currentTime);
       gain.gain.linearRampToValueAtTime(0.001, c.currentTime + 0.18);
 
       src.connect(filter);
@@ -154,7 +237,7 @@ class AudioService {
 
   // ─── BACKGROUND MUSIC LOOP ────────────────────────────────────
   public startMusic() {
-    if (!this.musicEnabled || this.isMusicPlaying) return;
+    if (!this.musicEnabled || this.isMusicPlaying || this.musicVolume <= 0) return;
     const c = this.getCtx();
     if (!c) return;
 
@@ -163,16 +246,16 @@ class AudioService {
     // A sweet, soothing nursery lullaby arpeggio pattern in C Major / F Major / G Major
     const patterns = [
       [523.25, 659.25, 783.99, 1046.5], // C Major
-      [440.00, 523.25, 659.25, 880.00], // A Minor
-      [349.23, 440.00, 523.25, 698.46], // F Major
-      [392.00, 493.88, 587.33, 783.99], // G Major
+      [440.0, 523.25, 659.25, 880.0], // A Minor
+      [349.23, 440.0, 523.25, 698.46], // F Major
+      [392.0, 493.88, 587.33, 783.99], // G Major
     ];
 
     let patternIndex = 0;
     let noteIndex = 0;
 
     const playNextNote = () => {
-      if (!this.isMusicPlaying || !this.musicEnabled) return;
+      if (!this.isMusicPlaying || !this.musicEnabled || this.musicVolume <= 0) return;
       const currentCtx = this.getCtx();
       if (!currentCtx || !this.musicGain) return;
 
@@ -189,8 +272,9 @@ class AudioService {
         noteGain.connect(this.musicGain);
 
         const now = currentCtx.currentTime;
+        const noteVol = 0.08 * this.musicVolume;
         noteGain.gain.setValueAtTime(0, now);
-        noteGain.gain.linearRampToValueAtTime(0.08, now + 0.04);
+        noteGain.gain.linearRampToValueAtTime(noteVol, now + 0.04);
         noteGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.45);
 
         osc.start(now);
@@ -219,17 +303,83 @@ class AudioService {
     }
   }
 
+  // ─── VOLUME & TOGGLE CONTROLS ─────────────────────────────────
+
   public setSoundEnabled(enabled: boolean) {
     this.soundEnabled = enabled;
   }
 
+  public setSoundVolume(volume: number) {
+    // volume is 0 to 1
+    this.soundVolume = Math.max(0, Math.min(1, volume));
+  }
+
   public setMusicEnabled(enabled: boolean) {
     this.musicEnabled = enabled;
-    if (enabled) {
+    if (enabled && this.musicVolume > 0) {
       this.startMusic();
     } else {
       this.stopMusic();
     }
+  }
+
+  public setMusicVolume(volume: number) {
+    // volume is 0 to 1
+    this.musicVolume = Math.max(0, Math.min(1, volume));
+    if (this.musicGain && this.ctx) {
+      this.musicGain.gain.setValueAtTime(0.08 * this.musicVolume, this.ctx.currentTime);
+    }
+    if (this.musicVolume <= 0) {
+      this.stopMusic();
+    } else if (this.musicEnabled && !this.isMusicPlaying) {
+      this.startMusic();
+    }
+  }
+
+  public setVoiceEnabled(enabled: boolean) {
+    this.voiceEnabled = enabled;
+  }
+
+  public setVoiceVolume(volume: number) {
+    // volume is 0 to 1
+    this.voiceVolume = Math.max(0, Math.min(1, volume));
+  }
+
+  // ─── WARM & GENTLE VOICE PROMPTS ──────────────────────────────
+
+  public speak(text: string) {
+    if (
+      !this.voiceEnabled ||
+      this.voiceVolume <= 0 ||
+      typeof window === 'undefined' ||
+      !('speechSynthesis' in window)
+    )
+      return;
+
+    try {
+      window.speechSynthesis.cancel(); // Stop any pending speech
+
+      const utterance = new SpeechSynthesisUtterance(text);
+
+      // Warm, sweet, pleasant kid-friendly voice settings
+      utterance.rate = 0.92; // gentle, clear pace for young kids
+      utterance.pitch = 1.25; // warm, friendly, higher pitch (non-robotic)
+      utterance.volume = this.voiceVolume;
+
+      // Select gentle voice if available
+      const voice = this.selectedVoice || this.selectBestKidVoice();
+      if (voice) {
+        utterance.voice = voice;
+      }
+
+      window.speechSynthesis.speak(utterance);
+    } catch {
+      // Speech fallback
+    }
+  }
+
+  public testVoice() {
+    this.speak('Hello little star! Ready to match and play?');
   }
 }
 

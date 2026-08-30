@@ -8,6 +8,7 @@ import { FloatingObjectItem } from './FloatingObjectItem';
 import { PauseModal } from './PauseModal';
 import { LevelCompleteModal } from './LevelCompleteModal';
 import { GameOverModal } from './GameOverModal';
+import { ChooseTargetModal } from './ChooseTargetModal';
 import { useGameLoop } from '../../hooks/useGameLoop';
 import { Lightbulb, HeartCrack } from 'lucide-react';
 
@@ -27,6 +28,12 @@ export const GamePlayScreen: React.FC = () => {
 
   const currentLevel = levels.find((l) => l.id === selectedLevelId) || levels[0];
 
+  const [isChoosingTarget, setIsChoosingTarget] = useState(true);
+  const [isLevelUp, setIsLevelUp] = useState(false);
+  const [customTarget, setCustomTarget] = useState<{ objectId: string; variantId: string } | null>(
+    null
+  );
+
   const [isPaused, setIsPaused] = useState(false);
   const [isLevelComplete, setIsLevelComplete] = useState(false);
   const [isGameOver, setIsGameOver] = useState(false);
@@ -36,6 +43,32 @@ export const GamePlayScreen: React.FC = () => {
 
   const fieldRef = useRef<HTMLDivElement>(null);
   const [dimensions, setDimensions] = useState({ width: 600, height: 600 });
+
+  // Compute effective level with student's chosen target and custom speed
+  const effectiveLevel = React.useMemo(() => {
+    const baseActive = currentLevel.activeObjectIds || [];
+    const speed =
+      activeStudent?.speedMode === 'custom' && typeof activeStudent.customSpeed === 'number'
+        ? activeStudent.customSpeed
+        : currentLevel.speedLevel;
+
+    if (!customTarget) {
+      return {
+        ...currentLevel,
+        speedLevel: speed,
+      };
+    }
+
+    return {
+      ...currentLevel,
+      speedLevel: speed,
+      targetObjectId: customTarget.objectId,
+      targetVariantId: customTarget.variantId,
+      activeObjectIds: baseActive.includes(customTarget.objectId)
+        ? baseActive
+        : [...baseActive, customTarget.objectId],
+    };
+  }, [currentLevel, customTarget, activeStudent]);
 
   // Update dimensions
   useEffect(() => {
@@ -99,6 +132,12 @@ export const GamePlayScreen: React.FC = () => {
     });
   };
 
+  const handleSelectTarget = (objectId: string, variantId: string) => {
+    setCustomTarget({ objectId, variantId });
+    setIsChoosingTarget(false);
+    setIsLevelUp(false);
+  };
+
   const {
     activeObjects,
     score,
@@ -115,12 +154,12 @@ export const GamePlayScreen: React.FC = () => {
     targetVariant,
     catchesNeeded,
   } = useGameLoop({
-    level: currentLevel,
+    level: effectiveLevel,
     gameObjects,
     speedSafetyMax: adminSettings.speedSafetyMax,
     onLevelComplete: handleLevelWin,
     onGameOver: handleGameOver,
-    isPaused: isPaused || isLevelComplete || isGameOver,
+    isPaused: isPaused || isLevelComplete || isGameOver || isChoosingTarget,
     fieldWidth: dimensions.width,
     fieldHeight: dimensions.height,
   });
@@ -131,6 +170,8 @@ export const GamePlayScreen: React.FC = () => {
     if (nextLevel) {
       setSelectedLevelId(nextLevel.id);
       setIsLevelComplete(false);
+      setIsLevelUp(true);
+      setIsChoosingTarget(true);
     } else {
       setCurrentScreen('levels');
     }
@@ -140,6 +181,8 @@ export const GamePlayScreen: React.FC = () => {
     setIsPaused(false);
     setIsLevelComplete(false);
     setIsGameOver(false);
+    setIsChoosingTarget(true);
+    setIsLevelUp(false);
   };
 
   const handleHome = () => {
@@ -267,6 +310,15 @@ export const GamePlayScreen: React.FC = () => {
         score={finalScore}
         onRestart={handleRestart}
         onHome={handleHome}
+      />
+
+      <ChooseTargetModal
+        isOpen={isChoosingTarget}
+        levelNumber={currentLevel.order}
+        gameObjects={gameObjects}
+        onSelectTarget={handleSelectTarget}
+        isLevelUp={isLevelUp}
+        activeStudent={activeStudent}
       />
     </div>
   );

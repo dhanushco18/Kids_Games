@@ -1,6 +1,7 @@
 import React from 'react';
+import { useGameData } from '../../context/GameDataContext';
 import { audio } from '../../services/audioService';
-import { Pause, Home, Zap, Clock } from 'lucide-react';
+import { Pause, Home, Zap, Clock, Settings, Lock } from 'lucide-react';
 
 interface TopHUDProps {
   levelNumber: number;
@@ -19,6 +20,8 @@ export const TopHUD: React.FC<TopHUDProps> = ({
   onPause,
   onHome,
 }) => {
+  const { isChildLocked, setIsChildLocked, setIsSettingsOpen } = useGameData();
+
   const formatTime = (secs: number) => {
     const m = Math.floor(secs / 60);
     const s = secs % 60;
@@ -33,17 +36,52 @@ export const TopHUD: React.FC<TopHUDProps> = ({
 
   return (
     <header className="relative z-30 w-full flex items-center justify-between px-3 sm:px-6 py-2.5">
-      {/* Pause Button */}
-      <button
-        onClick={() => {
-          audio.playClick();
-          onPause();
-        }}
-        className="w-12 h-12 rounded-2xl bg-white/15 hover:bg-white/25 border-2 border-white/20 flex items-center justify-center text-white shadow-lg active:scale-95 transition-all"
-        aria-label="Pause Game"
-      >
-        <Pause size={22} fill="white" />
-      </button>
+      {/* Left Action Buttons: Pause & Home */}
+      <div className="flex items-center gap-2">
+        {/* Pause Button */}
+        <button
+          onClick={() => {
+            if (isChildLocked) {
+              audio.playWrong();
+              return;
+            }
+            audio.playClick();
+            onPause();
+          }}
+          disabled={isChildLocked}
+          className={`w-12 h-12 rounded-2xl border-2 flex items-center justify-center shadow-lg transition-all ${
+            isChildLocked
+              ? 'bg-black/30 border-white/10 text-white/30 cursor-not-allowed opacity-60'
+              : 'bg-white/15 hover:bg-white/25 border-white/20 text-white active:scale-95'
+          }`}
+          aria-label="Pause Game"
+          title={isChildLocked ? 'Screen Locked' : 'Pause Game'}
+        >
+          <Pause size={22} fill={isChildLocked ? 'none' : 'white'} />
+        </button>
+
+        {/* Home Button */}
+        <button
+          onClick={() => {
+            if (isChildLocked) {
+              audio.playWrong();
+              return;
+            }
+            audio.playClick();
+            onHome();
+          }}
+          disabled={isChildLocked}
+          className={`w-12 h-12 rounded-2xl border-2 flex items-center justify-center shadow-lg transition-all ${
+            isChildLocked
+              ? 'bg-black/30 border-white/10 text-white/30 cursor-not-allowed opacity-60'
+              : 'bg-white/15 hover:bg-white/25 border-white/20 text-white active:scale-95'
+          }`}
+          aria-label="Home Menu"
+          title={isChildLocked ? 'Screen Locked' : 'Home Menu'}
+        >
+          <Home size={22} />
+        </button>
+      </div>
 
       {/* Status Pill */}
       <div className="flex items-center gap-3 sm:gap-5 px-4 sm:px-6 py-2 rounded-2xl bg-black/40 backdrop-blur-md border-2 border-white/20 shadow-xl">
@@ -93,17 +131,51 @@ export const TopHUD: React.FC<TopHUDProps> = ({
         </div>
       </div>
 
-      {/* Home Button */}
-      <button
-        onClick={() => {
-          audio.playClick();
-          onHome();
-        }}
-        className="w-12 h-12 rounded-2xl bg-white/15 hover:bg-white/25 border-2 border-white/20 flex items-center justify-center text-white shadow-lg active:scale-95 transition-all"
-        aria-label="Home Menu"
-      >
-        <Home size={22} />
-      </button>
+      {/* Right Action Buttons: Settings & Kid Lock */}
+      <div className="flex items-center gap-2">
+        {/* Settings Button */}
+        <button
+          onClick={() => {
+            if (isChildLocked) {
+              audio.playWrong();
+              return;
+            }
+            audio.playClick();
+            setIsSettingsOpen(true);
+          }}
+          disabled={isChildLocked}
+          className={`w-12 h-12 rounded-2xl border-2 flex items-center justify-center shadow-lg transition-all ${
+            isChildLocked
+              ? 'bg-black/30 border-white/10 text-white/30 cursor-not-allowed opacity-60'
+              : 'bg-white/15 hover:bg-white/25 border-white/20 text-white active:scale-95'
+          }`}
+          aria-label="Settings"
+          title={isChildLocked ? 'Screen Locked' : 'Game Settings'}
+        >
+          <Settings size={20} />
+        </button>
+
+        {/* Quick Kid Lock Button */}
+        <button
+          onClick={() => {
+            if (isChildLocked) {
+              // Lock overlay takes care of unlocking
+              return;
+            }
+            audio.playStar();
+            setIsChildLocked(true);
+          }}
+          className={`w-12 h-12 rounded-2xl border-2 flex items-center justify-center shadow-lg transition-all ${
+            isChildLocked
+              ? 'bg-amber-500 border-amber-300 text-amber-950 scale-105'
+              : 'bg-white/15 hover:bg-white/25 border-white/20 text-white active:scale-95'
+          }`}
+          aria-label={isChildLocked ? 'Screen is Locked' : 'Lock Screen (Kid Lock)'}
+          title={isChildLocked ? 'Screen is Locked' : 'Lock Screen (Kid Lock)'}
+        >
+          <Lock size={20} className={isChildLocked ? 'animate-pulse' : ''} />
+        </button>
+      </div>
     </header>
   );
 };

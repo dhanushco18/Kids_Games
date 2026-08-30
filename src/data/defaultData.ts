@@ -148,12 +148,12 @@ export const DEFAULT_LEVELS: Level[] = [
 ];
 
 export const DEFAULT_STUDENTS: Student[] = [
-  { id: 's1', name: 'Arjun', age: 5, avatar: '🦁', totalScore: 150, sessions: ['ss2'] },
-  { id: 's2', name: 'Priya', age: 4, avatar: '🐬', totalScore: 120, sessions: ['ss3'] },
-  { id: 's3', name: 'Ravi', age: 6, avatar: '🐸', totalScore: 95, sessions: ['ss4'] },
-  { id: 's4', name: 'Meena', age: 5, avatar: '🦋', totalScore: 80, sessions: ['ss5'] },
-  { id: 's5', name: 'Samuel', age: 4, avatar: '🐶', totalScore: 60, sessions: [] },
-  { id: 's6', name: 'Lakshmi', age: 6, avatar: '🐱', totalScore: 200, sessions: ['ss1'] },
+  { id: 's1', name: 'Arjun', age: 5, avatar: '🦁', totalScore: 150, sessions: ['ss2'], speedMode: 'default', colorMode: 'default' },
+  { id: 's2', name: 'Priya', age: 4, avatar: '🐬', totalScore: 120, sessions: ['ss3'], speedMode: 'custom', customSpeed: 2, colorMode: 'custom', customColorMap: { balloon: 'balloon_purple', apple: 'apple_green', star: 'star_gold' }, notes: 'Gentle speed & calming color set' },
+  { id: 's3', name: 'Ravi', age: 6, avatar: '🐸', totalScore: 95, sessions: ['ss4'], speedMode: 'default', colorMode: 'default' },
+  { id: 's4', name: 'Meena', age: 5, avatar: '🦋', totalScore: 80, sessions: ['ss5'], speedMode: 'custom', customSpeed: 3, colorMode: 'default' },
+  { id: 's5', name: 'Samuel', age: 4, avatar: '🐶', totalScore: 60, sessions: [], speedMode: 'default', colorMode: 'default' },
+  { id: 's6', name: 'Lakshmi', age: 6, avatar: '🐱', totalScore: 200, sessions: ['ss1'], speedMode: 'default', colorMode: 'default' },
 ];
 
 export const MOCK_SESSIONS: GameSession[] = [
@@ -173,7 +173,11 @@ export const DEFAULT_CATEGORIES: Category[] = [
 
 export const DEFAULT_ADMIN_SETTINGS: AdminSettings = {
   soundEnabled: true,
+  soundVolume: 80,
   musicEnabled: true,
+  musicVolume: 50,
+  voiceEnabled: true,
+  voiceVolume: 90,
   language: 'en',
   orientationLock: true,
   speedSafetyMax: 8,

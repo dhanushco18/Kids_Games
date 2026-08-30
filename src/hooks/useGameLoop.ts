@@ -40,23 +40,31 @@ export const useGameLoop = ({
   const CATCHES_NEEDED = 10; // 10 correct catches to complete level
 
   // Find target variant & distractor variants
-  const targetObj = gameObjects.find((o) => o.id === level.targetObjectId);
-  const targetVariant = targetObj?.colorVariants.find((v) => v.id === level.targetVariantId);
+  const targetObj = gameObjects.find((o) => o.id === level.targetObjectId) || gameObjects[0];
+  const targetVariant =
+    targetObj?.colorVariants.find((v) => v.id === level.targetVariantId) ||
+    targetObj?.colorVariants.find((v) => v.isTarget) ||
+    targetObj?.colorVariants[0];
 
   // Distractors
   const distractors = useCallback(() => {
     const list: { obj: GameObject; variant: ColorVariant }[] = [];
-    for (const objId of level.activeObjectIds) {
+    const activeIds = level.activeObjectIds && level.activeObjectIds.length > 0
+      ? level.activeObjectIds
+      : gameObjects.map((o) => o.id);
+
+    for (const objId of activeIds) {
       const obj = gameObjects.find((o) => o.id === objId);
       if (!obj || !obj.enabled) continue;
       for (const v of obj.colorVariants) {
         if (!v.active) continue;
-        if (v.id === level.targetVariantId) continue;
+        // Exclude the exact target variant
+        if (obj.id === targetObj?.id && v.id === targetVariant?.id) continue;
         list.push({ obj, variant: v });
       }
     }
     return list;
-  }, [level.activeObjectIds, level.targetVariantId, gameObjects]);
+  }, [level.activeObjectIds, gameObjects, targetObj?.id, targetVariant?.id]);
 
   // Spawn new object
   const spawnObject = useCallback(() => {

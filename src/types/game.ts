@@ -46,6 +46,11 @@ export interface Student {
   avatar: string;
   totalScore: number;
   sessions: string[];
+  speedMode?: 'default' | 'custom';
+  customSpeed?: number;
+  colorMode?: 'default' | 'custom';
+  customColorMap?: Record<string, string>; // { [objectId]: variantId }
+  notes?: string;
 }
 
 export interface GameSession {
@@ -71,7 +76,11 @@ export interface Category {
 
 export interface AdminSettings {
   soundEnabled: boolean;
+  soundVolume: number; // 0 - 100
   musicEnabled: boolean;
+  musicVolume: number; // 0 - 100
+  voiceEnabled: boolean;
+  voiceVolume: number; // 0 - 100
   language: string;
   orientationLock: boolean;
   speedSafetyMax: number;

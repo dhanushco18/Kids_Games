@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useGameData } from '../../context/GameDataContext';
 import { audio } from '../../services/audioService';
-import { Volume2, VolumeX, Music, Shield, Play, HelpCircle, Layers, Maximize, User } from 'lucide-react';
+import { Volume2, VolumeX, Music, Shield, Play, HelpCircle, Layers, Maximize, User, Settings, Lock } from 'lucide-react';
 import { ProfileModal } from './ProfileModal';
 import { HowToPlayModal } from './HowToPlayModal';
 import { AdminPinModal } from '../admin/AdminPinModal';
@@ -16,6 +16,9 @@ export const MainMenu: React.FC = () => {
     activeStudent,
     setIsAdminLoggedIn,
     selectedLevelId,
+    setIsSettingsOpen,
+    isChildLocked,
+    setIsChildLocked,
   } = useGameData();
 
   const [isProfileOpen, setIsProfileOpen] = useState(false);
@@ -91,43 +94,64 @@ export const MainMenu: React.FC = () => {
 
         {/* Top Control Buttons */}
         <div className="flex items-center gap-2.5">
-          {/* Sound Toggle */}
+          {/* Settings Button */}
           <button
-            onClick={toggleSound}
+            onClick={() => {
+              if (isChildLocked) {
+                audio.playWrong();
+                return;
+              }
+              audio.playClick();
+              setIsSettingsOpen(true);
+            }}
+            disabled={isChildLocked}
             className={`flex flex-col items-center justify-center w-12 h-12 rounded-2xl transition-all ${
-              adminSettings.soundEnabled
-                ? 'bg-gradient-to-b from-[#4DAFFF] to-[#1E78FF] text-white shadow-md'
-                : 'bg-white/10 text-white/50'
+              isChildLocked
+                ? 'bg-black/30 border-white/10 text-white/30 cursor-not-allowed opacity-60'
+                : 'bg-gradient-to-b from-[#4DAFFF] to-[#1E78FF] text-white shadow-md active:scale-95'
             }`}
-            title="Toggle Sound Effects"
-            aria-label="Toggle Sound"
+            title="Settings & Volumes"
+            aria-label="Settings"
           >
-            {adminSettings.soundEnabled ? <Volume2 size={20} /> : <VolumeX size={20} />}
-            <span className="text-[9px] font-bold mt-0.5">Sound</span>
+            <Settings size={20} />
+            <span className="text-[9px] font-bold mt-0.5">Settings</span>
           </button>
 
-          {/* Music Toggle */}
+          {/* Quick Kid Lock Button */}
           <button
-            onClick={toggleMusic}
+            onClick={() => {
+              if (isChildLocked) return;
+              audio.playStar();
+              setIsChildLocked(true);
+            }}
             className={`flex flex-col items-center justify-center w-12 h-12 rounded-2xl transition-all ${
-              adminSettings.musicEnabled
-                ? 'bg-gradient-to-b from-[#A855F7] to-[#7E22CE] text-white shadow-md'
-                : 'bg-white/10 text-white/50'
+              isChildLocked
+                ? 'bg-amber-500 border-2 border-amber-300 text-amber-950 scale-105 shadow-lg'
+                : 'bg-white/10 hover:bg-white/20 text-white active:scale-95'
             }`}
-            title="Toggle Background Music"
-            aria-label="Toggle Music"
+            title={isChildLocked ? 'Screen is Locked' : 'Lock Screen (Kid Lock)'}
+            aria-label="Kid Lock"
           >
-            <Music size={20} />
-            <span className="text-[9px] font-bold mt-0.5">Music</span>
+            <Lock size={18} className={isChildLocked ? 'animate-pulse' : ''} />
+            <span className="text-[9px] font-bold mt-0.5">Lock</span>
           </button>
 
           {/* Kid Profile Switcher */}
           <button
             onClick={() => {
+              if (isChildLocked) {
+                audio.playWrong();
+                return;
+              }
               audio.playClick();
               setIsProfileOpen(true);
             }}
-            className="flex items-center gap-2 px-3 h-12 rounded-2xl bg-gradient-to-b from-[#FF6B8B] to-[#FF3366] text-white shadow-md hover:brightness-110 active:scale-95 transition-all"
+            disabled={isChildLocked}
+            className={`flex items-center gap-2 px-3 h-12 rounded-2xl shadow-md transition-all ${
+              isChildLocked
+                ? 'bg-black/30 border-white/10 text-white/30 cursor-not-allowed opacity-60'
+                : 'bg-gradient-to-b from-[#FF6B8B] to-[#FF3366] text-white hover:brightness-110 active:scale-95'
+            }`}
             title="Change Kid Profile"
             aria-label="Profile"
           >

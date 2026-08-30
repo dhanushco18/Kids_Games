@@ -43,6 +43,10 @@ interface GameDataContextType {
   categories: Category[];
   adminSettings: AdminSettings;
   starCurrency: number;
+  isChildLocked: boolean;
+  setIsChildLocked: (locked: boolean) => void;
+  isSettingsOpen: boolean;
+  setIsSettingsOpen: (open: boolean) => void;
 
   // Actions
   updateLevel: (level: Level) => void;
@@ -129,11 +133,25 @@ export const GameDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     return 125;
   });
 
+  const [isChildLocked, setIsChildLocked] = useState<boolean>(false);
+  const [isSettingsOpen, setIsSettingsOpen] = useState<boolean>(false);
+
   // Sync settings with audio service
   useEffect(() => {
     audio.setSoundEnabled(adminSettings.soundEnabled);
+    audio.setSoundVolume((adminSettings.soundVolume ?? 80) / 100);
     audio.setMusicEnabled(adminSettings.musicEnabled);
-  }, [adminSettings.soundEnabled, adminSettings.musicEnabled]);
+    audio.setMusicVolume((adminSettings.musicVolume ?? 50) / 100);
+    audio.setVoiceEnabled(adminSettings.voiceEnabled ?? true);
+    audio.setVoiceVolume((adminSettings.voiceVolume ?? 90) / 100);
+  }, [
+    adminSettings.soundEnabled,
+    adminSettings.soundVolume,
+    adminSettings.musicEnabled,
+    adminSettings.musicVolume,
+    adminSettings.voiceEnabled,
+    adminSettings.voiceVolume,
+  ]);
 
   // Persist to localStorage
   useEffect(() => {
@@ -299,6 +317,10 @@ export const GameDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         categories,
         adminSettings,
         starCurrency,
+        isChildLocked,
+        setIsChildLocked,
+        isSettingsOpen,
+        setIsSettingsOpen,
         updateLevel,
         addLevel,
         deleteLevel,

@@ -1,11 +1,19 @@
 import React from 'react';
 import { useGameData } from '../../context/GameDataContext';
 import { audio } from '../../services/audioService';
-import { ArrowLeft, Play, Star, Zap, Clock, ShieldAlert } from 'lucide-react';
+import { ArrowLeft, Play, Star, Zap, Clock, Settings, Lock } from 'lucide-react';
 import { BalloonSvg } from '../common/BalloonSvg';
 
 export const LevelSelect: React.FC = () => {
-  const { levels, gameObjects, setSelectedLevelId, setCurrentScreen } = useGameData();
+  const {
+    levels,
+    gameObjects,
+    setSelectedLevelId,
+    setCurrentScreen,
+    isChildLocked,
+    setIsChildLocked,
+    setIsSettingsOpen,
+  } = useGameData();
 
   const handleSelectLevel = (levelId: number) => {
     audio.playClick();
@@ -14,6 +22,10 @@ export const LevelSelect: React.FC = () => {
   };
 
   const handleBack = () => {
+    if (isChildLocked) {
+      audio.playWrong();
+      return;
+    }
     audio.playClick();
     setCurrentScreen('menu');
   };
@@ -24,15 +36,59 @@ export const LevelSelect: React.FC = () => {
       <div className="w-full max-w-5xl flex items-center justify-between mb-6">
         <button
           onClick={handleBack}
-          className="flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/20 font-bubble text-base text-white transition-all active:scale-95"
+          disabled={isChildLocked}
+          className={`flex items-center gap-2 px-4 py-2.5 rounded-2xl border font-bubble text-base text-white transition-all ${
+            isChildLocked
+              ? 'bg-black/30 border-white/10 opacity-60 cursor-not-allowed'
+              : 'bg-white/10 hover:bg-white/20 border-white/20 active:scale-95'
+          }`}
         >
           <ArrowLeft size={20} />
           <span>Back to Menu</span>
         </button>
+
         <h1 className="font-bubble text-3xl sm:text-4xl text-[#FFD700] drop-shadow-md text-center">
           🌟 Choose Your Level 🌟
         </h1>
-        <div className="w-24 hidden sm:block" />
+
+        {/* Right Controls: Settings & Kid Lock */}
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => {
+              if (isChildLocked) {
+                audio.playWrong();
+                return;
+              }
+              audio.playClick();
+              setIsSettingsOpen(true);
+            }}
+            disabled={isChildLocked}
+            className={`w-11 h-11 rounded-2xl border flex items-center justify-center transition-all ${
+              isChildLocked
+                ? 'bg-black/30 border-white/10 opacity-60 cursor-not-allowed'
+                : 'bg-white/10 hover:bg-white/20 border-white/20 active:scale-95'
+            }`}
+            title="Settings"
+          >
+            <Settings size={18} />
+          </button>
+
+          <button
+            onClick={() => {
+              if (isChildLocked) return;
+              audio.playStar();
+              setIsChildLocked(true);
+            }}
+            className={`w-11 h-11 rounded-2xl border flex items-center justify-center transition-all ${
+              isChildLocked
+                ? 'bg-amber-500 border-amber-300 text-amber-950 scale-105'
+                : 'bg-white/10 hover:bg-white/20 border-white/20 active:scale-95'
+            }`}
+            title={isChildLocked ? 'Screen is Locked' : 'Lock Screen (Kid Lock)'}
+          >
+            <Lock size={18} className={isChildLocked ? 'animate-pulse' : ''} />
+          </button>
+        </div>
       </div>
 
       {/* Level Cards Grid */}

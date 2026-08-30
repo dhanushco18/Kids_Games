@@ -104,48 +104,107 @@ export const AppSettingsPage: React.FC = () => {
         </div>
 
         {/* Audio Defaults */}
-        <div className="p-5 rounded-2xl bg-white/5 border border-white/10">
-          <h3 className="font-bubble text-lg text-white mb-2 flex items-center gap-2">
+        <div className="p-5 rounded-2xl bg-white/5 border border-white/10 space-y-3">
+          <h3 className="font-bubble text-lg text-white mb-1 flex items-center gap-2">
             <Volume2 size={20} className="text-blue-400" />
-            <span>Audio & Sound Preferences</span>
+            <span>Audio & Speech Volume Controls</span>
           </h3>
-          <p className="text-xs text-purple-300 mb-4">Toggle default audio states.</p>
+          <p className="text-xs text-purple-300 mb-3">Adjust separate volume levels for sound, music, and voice prompts.</p>
 
           <div className="space-y-3">
-            <div className="flex items-center justify-between p-3 rounded-xl bg-black/30">
-              <div className="flex items-center gap-2">
-                <Volume2 size={18} className="text-blue-400" />
-                <span className="text-sm font-bold text-white">Sound Effects</span>
+            {/* Music */}
+            <div className="p-3 rounded-xl bg-black/30 space-y-2">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Music size={16} className="text-purple-400" />
+                  <span className="text-xs font-bold text-white">Music ({adminSettings.musicVolume ?? 50}%)</span>
+                </div>
+                <button
+                  onClick={() => {
+                    audio.playClick();
+                    updateAdminSettings({ musicEnabled: !adminSettings.musicEnabled });
+                  }}
+                  className={`w-10 h-5 flex items-center rounded-full p-0.5 transition-colors ${
+                    adminSettings.musicEnabled ? 'bg-green-500 justify-end' : 'bg-gray-600 justify-start'
+                  }`}
+                >
+                  <div className="w-4 h-4 rounded-full bg-white shadow" />
+                </button>
               </div>
-              <button
-                onClick={() => {
-                  audio.playClick();
-                  updateAdminSettings({ soundEnabled: !adminSettings.soundEnabled });
-                }}
-                className={`w-10 h-6 flex items-center rounded-full p-1 transition-colors ${
-                  adminSettings.soundEnabled ? 'bg-green-500 justify-end' : 'bg-gray-600 justify-start'
-                }`}
-              >
-                <div className="w-4 h-4 rounded-full bg-white shadow" />
-              </button>
+              <input
+                type="range"
+                min="0"
+                max="100"
+                value={adminSettings.musicVolume ?? 50}
+                onChange={(e) => updateAdminSettings({ musicVolume: Number(e.target.value) })}
+                className="w-full accent-purple-400"
+              />
             </div>
 
-            <div className="flex items-center justify-between p-3 rounded-xl bg-black/30">
-              <div className="flex items-center gap-2">
-                <Music size={18} className="text-purple-400" />
-                <span className="text-sm font-bold text-white">Background Music</span>
+            {/* Sound FX */}
+            <div className="p-3 rounded-xl bg-black/30 space-y-2">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Volume2 size={16} className="text-blue-400" />
+                  <span className="text-xs font-bold text-white">Sound Effects ({adminSettings.soundVolume ?? 80}%)</span>
+                </div>
+                <button
+                  onClick={() => {
+                    audio.playClick();
+                    updateAdminSettings({ soundEnabled: !adminSettings.soundEnabled });
+                  }}
+                  className={`w-10 h-5 flex items-center rounded-full p-0.5 transition-colors ${
+                    adminSettings.soundEnabled ? 'bg-green-500 justify-end' : 'bg-gray-600 justify-start'
+                  }`}
+                >
+                  <div className="w-4 h-4 rounded-full bg-white shadow" />
+                </button>
               </div>
-              <button
-                onClick={() => {
-                  audio.playClick();
-                  updateAdminSettings({ musicEnabled: !adminSettings.musicEnabled });
-                }}
-                className={`w-10 h-6 flex items-center rounded-full p-1 transition-colors ${
-                  adminSettings.musicEnabled ? 'bg-green-500 justify-end' : 'bg-gray-600 justify-start'
-                }`}
-              >
-                <div className="w-4 h-4 rounded-full bg-white shadow" />
-              </button>
+              <input
+                type="range"
+                min="0"
+                max="100"
+                value={adminSettings.soundVolume ?? 80}
+                onChange={(e) => updateAdminSettings({ soundVolume: Number(e.target.value) })}
+                className="w-full accent-blue-400"
+              />
+            </div>
+
+            {/* Voice Prompts */}
+            <div className="p-3 rounded-xl bg-black/30 space-y-2">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <span className="text-sm">🗣️</span>
+                  <span className="text-xs font-bold text-white">Voice Prompts ({adminSettings.voiceVolume ?? 90}%)</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => audio.testVoice()}
+                    className="px-2 py-0.5 rounded-lg bg-white/10 hover:bg-white/20 text-[10px] text-yellow-300 font-bold"
+                  >
+                    🔊 Test
+                  </button>
+                  <button
+                    onClick={() => {
+                      audio.playClick();
+                      updateAdminSettings({ voiceEnabled: !adminSettings.voiceEnabled });
+                    }}
+                    className={`w-10 h-5 flex items-center rounded-full p-0.5 transition-colors ${
+                      adminSettings.voiceEnabled !== false ? 'bg-green-500 justify-end' : 'bg-gray-600 justify-start'
+                    }`}
+                  >
+                    <div className="w-4 h-4 rounded-full bg-white shadow" />
+                  </button>
+                </div>
+              </div>
+              <input
+                type="range"
+                min="0"
+                max="100"
+                value={adminSettings.voiceVolume ?? 90}
+                onChange={(e) => updateAdminSettings({ voiceVolume: Number(e.target.value) })}
+                className="w-full accent-pink-400"
+              />
             </div>
           </div>
         </div>
